@@ -11,7 +11,7 @@ import Blog from './pages/Blog';
 export default function App() {
     return (
         <LangProvider>
-            <BrowserRouter basename={import.meta.env.BASE_URL}>
+            <BrowserRouter>
                 <Layout>
                     <Routes>
                         <Route path="/" element={<Mesa />} />

@@ -1,3 +1,5 @@
+import { githubProfile, siteUrl } from './github';
+
 // Currículo nos dois idiomas: ao mudar um, mude o outro.
 // Trechos entre **asteriscos** saem em negrito.
 const en = {
@@ -14,9 +16,9 @@ const en = {
     name: 'Iriedson Souto Maior de Moraes Vilar',
     address: ['Campina Grande, PB, Brazil', 'iriedsonsouto@outlook.com'],
     links: [
-        { label: 'github.com/IriedsonSouto', href: 'https://github.com/IriedsonSouto' },
+        { label: githubProfile.replace('https://', ''), href: githubProfile },
         { label: 'LinkedIn', href: 'https://www.linkedin.com/in/iriedson-souto-maior-de-moraes-vilar-457781209' },
-        { label: 'Portfolio', href: 'https://iriedsonsouto.github.io/my-site/' },
+        { label: 'Portfolio', href: siteUrl },
         { label: 'Lattes', href: 'https://lattes.cnpq.br/4114667072227676' },
     ],
     profile:

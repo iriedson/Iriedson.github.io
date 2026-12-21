@@ -1,9 +1,11 @@
+import { githubProfile, siteUrl } from './github';
+
 export const liveSites = [
     {
         name: 'DiaCerto',
         year: 2026,
-        url: 'https://iriedsonsouto.github.io/dia_certo/',
-        repo: 'https://github.com/IriedsonSouto/dia_certo',
+        url: `${siteUrl}dia_certo/`,
+        repo: `${githubProfile}/dia_certo`,
         description: {
             pt: 'Agenda reuniões em grupo: cada pessoa marca os horários livres e o site mostra o melhor horário para todos.',
             en: 'Schedules group meetings: each person marks their free times and the site shows the best slot for everyone.',
@@ -25,7 +27,7 @@ export const archiveProjects = [
             en: 'API for tracking the health of farm animals.',
         },
         video: 'https://www.youtube.com/embed/dRd2jeMIlUc',
-        repo: 'https://github.com/IriedsonSouto/back-dac-project',
+        repo: `${githubProfile}/back-dac-project`,
     },
     {
         name: 'Goat Medicine (front-end)',
@@ -40,7 +42,7 @@ export const archiveProjects = [
             en: 'Web interface for Goat Medicine, integrated with the API.',
         },
         video: 'https://www.youtube.com/embed/0I8sZLzXqhc',
-        repo: 'https://github.com/IriedsonSouto/front-dac-project',
+        repo: `${githubProfile}/front-dac-project`,
     },
     {
         name: 'Orange Evolution (back-end)',
@@ -86,6 +88,6 @@ export const archiveProjects = [
             en: 'Manages appointments and services for a beauty salon. My first project.',
         },
         video: 'https://www.youtube.com/embed/wHHq33bkrkY',
-        repo: 'https://github.com/IriedsonSouto/ProjetoSalao',
+        repo: `${githubProfile}/ProjetoSalao`,
     },
 ];
