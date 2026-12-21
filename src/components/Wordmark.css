@@ -1,0 +1,14 @@
+.wordmark {
+    position: relative;
+    display: block;
+    width: var(--wordmark-width, 180px);
+    aspect-ratio: 1600 / 408;
+}
+
+.wordmark::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    mask: url('../assets/icons/iriedson-vilar.svg') center / contain no-repeat;
+}

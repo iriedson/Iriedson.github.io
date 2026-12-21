@@ -1,0 +1,120 @@
+.news {
+    container-type: inline-size;
+    margin-top: 44px;
+}
+
+.news-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.news-head .section-title {
+    flex: 1;
+}
+
+.news-arrows {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 18px;
+}
+
+.news-arrows button {
+    width: 38px;
+    height: 34px;
+    border: 2px solid var(--ink);
+    background: var(--ink);
+    color: var(--yellow);
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.news-arrows button:hover {
+    background: var(--yellow);
+    color: var(--ink);
+}
+
+/* até três cartões cabem inteiros na ficha larga */
+@container (min-width: 760px) {
+    .news-arrows-narrow {
+        display: none;
+    }
+}
+
+.news-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(240px, calc((100% - 40px) / 3));
+    gap: 20px;
+    padding: 14px 6px 18px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 6px;
+    scrollbar-width: thin;
+}
+
+.news-track > li {
+    scroll-snap-align: start;
+}
+
+.clipping {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    height: 100%;
+    padding: 22px 18px 18px;
+    background: #fff;
+    border: 1px solid #d8d0b4;
+    box-shadow: 2px 3px 0 rgba(18, 18, 18, 0.18);
+    text-decoration: none;
+    transform: rotate(-0.8deg);
+}
+
+.news-track > li:nth-child(even) .clipping {
+    transform: rotate(0.9deg);
+}
+
+.clipping::before {
+    content: '';
+    position: absolute;
+    top: -9px;
+    left: 50%;
+    width: 72px;
+    height: 20px;
+    margin-left: -36px;
+    background: var(--tape);
+    transform: rotate(-3deg);
+}
+
+.clipping:hover {
+    background: #fff;
+    box-shadow: 4px 5px 0 rgba(18, 18, 18, 0.25);
+}
+
+.clipping-kind {
+    color: var(--muted);
+}
+
+.clipping-title {
+    font-weight: 800;
+    font-size: 1.05rem;
+    line-height: 1.35;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+}
+
+.clipping-sub {
+    color: var(--muted);
+    font-size: 0.92rem;
+    line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+    .news-track {
+        grid-auto-columns: 85%;
+    }
+}

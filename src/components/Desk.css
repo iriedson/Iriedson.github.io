@@ -1,0 +1,185 @@
+.desk {
+    position: relative;
+    height: max(320px, 100svh);
+    overflow: hidden;
+    background: var(--yellow);
+}
+
+.desk-canvas {
+    position: absolute;
+    inset: 0;
+}
+
+.desk-canvas canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.desk-loading {
+    background: radial-gradient(ellipse at 50% 70%, rgba(18, 18, 18, 0.14), transparent 60%);
+}
+
+.desk-tags {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.desk-tag {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: -10px;
+    padding: 6px 12px;
+    background: var(--ink);
+    color: var(--yellow);
+    border: 2px solid var(--ink);
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 800;
+    font-variation-settings: 'CASL' 1, 'MONO' 0;
+    white-space: nowrap;
+    cursor: pointer;
+    pointer-events: auto;
+    box-shadow: 3px 3px 0 rgba(18, 18, 18, 0.3);
+    will-change: transform;
+}
+
+.desk-tag::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -8px;
+    margin-left: -6px;
+    border: 6px solid transparent;
+    border-top-color: var(--ink);
+    border-bottom: 0;
+}
+
+.desk-tag img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+}
+
+.desk-tag:hover,
+.desk-tag.is-hovered,
+.desk-tag:focus-visible {
+    background: var(--yellow);
+    color: var(--ink);
+}
+
+.desk-tag:hover::after,
+.desk-tag.is-hovered::after,
+.desk-tag:focus-visible::after {
+    border-top-color: var(--yellow);
+}
+
+.desk-tag:hover img,
+.desk-tag.is-hovered img,
+.desk-tag:focus-visible img {
+    filter: invert(1);
+}
+
+/* ---------- Sem 3D ---------- */
+.desk-fallback-title {
+    position: absolute;
+    top: 30%;
+    left: 50%;
+    transform: translateX(-50%) rotate(-2deg);
+}
+
+.no-3d .desk-tags {
+    top: 50%;
+    bottom: auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 16px;
+}
+
+.no-3d .desk-tag {
+    position: static;
+}
+
+/* ---------- Ficha sobre a mesa ---------- */
+.sheet-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 26px 16px 40px;
+    background: rgba(18, 18, 18, 0.45);
+    backdrop-filter: blur(2px);
+    animation: overlay-in 0.3s ease-out 0.15s backwards;
+}
+
+.sheet-overlay:focus {
+    outline: none;
+}
+
+@keyframes overlay-in {
+    from { opacity: 0; }
+}
+
+.sheet-overlay .cabinet {
+    width: min(100%, 1040px);
+    margin: 0 auto;
+    padding: 0;
+    animation: sheet-up 0.35s cubic-bezier(0.2, 0.8, 0.3, 1) 0.15s backwards;
+}
+
+@keyframes sheet-up {
+    from { transform: translateY(40px); }
+}
+
+.sheet-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.close-sheet {
+    padding: 6px 14px;
+    background: var(--yellow);
+    color: var(--ink);
+    border: 2px solid var(--ink);
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 3px 3px 0 var(--ink);
+}
+
+.close-sheet:hover {
+    background: var(--paper);
+}
+
+@media (max-width: 600px), (max-height: 500px) {
+    .desk-tag {
+        padding: 5px 9px;
+        font-size: 0.82rem;
+    }
+    .desk-tag img {
+        display: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .sheet-overlay {
+        padding: 14px 6px 30px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sheet-overlay,
+    .sheet-overlay .cabinet {
+        animation: none;
+    }
+}

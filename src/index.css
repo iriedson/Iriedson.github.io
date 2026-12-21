@@ -1,0 +1,125 @@
+@import '@fontsource-variable/recursive/full.css';
+
+:root {
+    --yellow: #ffd54f;
+    --ink: #121212;
+    --paper: #fffbea;
+    --muted: #57534a;
+    --measure: 68ch;
+    --tape: rgba(206, 186, 136, 0.9);
+    font-family: 'Recursive Variable', 'Comic Sans MS', system-ui, sans-serif;
+    font-variation-settings: 'CASL' 0.4, 'MONO' 0;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--ink);
+    background: var(--yellow);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+}
+
+h1, h2, h3, h4 {
+    margin: 0;
+    line-height: 1.15;
+    font-variation-settings: 'CASL' 1, 'MONO' 0;
+    font-weight: 800;
+}
+
+p {
+    margin: 0;
+}
+
+a {
+    color: inherit;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+}
+
+a:hover {
+    background: var(--yellow);
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+ul, ol {
+    margin: 0;
+    padding: 0;
+}
+
+:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+}
+
+.mono {
+    font-variation-settings: 'CASL' 0, 'MONO' 1;
+    font-size: 0.85em;
+    letter-spacing: 0;
+}
+
+.sheet {
+    position: relative;
+    width: 100%;
+    padding: 44px 56px 20px;
+}
+
+.page-title {
+    font-size: clamp(2.1rem, 6vw, 3.2rem);
+    margin-bottom: 14px;
+}
+
+.page-intro {
+    max-width: var(--measure);
+    font-size: 1.1rem;
+    margin-bottom: 36px;
+}
+
+.section {
+    margin-top: 40px;
+}
+
+.section-title {
+    font-size: 1.35rem;
+    padding-bottom: 6px;
+    margin-bottom: 18px;
+    border-bottom: 2px solid var(--ink);
+}
+
+.plain-list {
+    list-style: none;
+}
+
+@media (max-height: 500px) {
+    .sheet {
+        padding-top: 28px;
+    }
+}
+
+@media (max-width: 600px) {
+    :root {
+        font-size: 16px;
+    }
+    .sheet {
+        padding: 28px 18px 12px;
+    }
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}

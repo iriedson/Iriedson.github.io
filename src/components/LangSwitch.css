@@ -1,0 +1,33 @@
+.lang-switch {
+    display: inline-flex;
+    border: 2px solid var(--ink);
+    background: var(--paper);
+    box-shadow: 3px 3px 0 var(--ink);
+}
+
+.lang-switch button {
+    min-width: 44px;
+    padding: 6px 10px;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.lang-switch button:hover {
+    background: var(--yellow);
+}
+
+.lang-switch button[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--yellow);
+}
+
+.desk-lang {
+    position: absolute;
+    top: 16px;
+    right: 18px;
+    z-index: 2;
+}

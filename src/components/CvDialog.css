@@ -1,0 +1,290 @@
+.cv-dialog {
+    width: min(820px, calc(100% - 24px));
+    max-height: calc(100vh - 40px);
+    padding: 0;
+    border: 2px solid var(--ink);
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 8px 8px 0 var(--ink);
+}
+
+.cv-dialog::backdrop {
+    background: rgba(18, 18, 18, 0.55);
+}
+
+.cv-actions {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 18px;
+    padding: 12px 20px;
+    background: var(--yellow);
+    border-bottom: 2px solid var(--ink);
+}
+
+/* ---------- Tela ---------- */
+.cv-sheet {
+    padding: 32px 40px 40px;
+    font-size: 0.95rem;
+    line-height: 1.55;
+}
+
+.cv-header {
+    margin-bottom: 22px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--ink);
+}
+
+.cv-header h1 {
+    font-size: 1.7rem;
+    margin-bottom: 6px;
+}
+
+.cv-address {
+    margin: 2px 0;
+    font-variation-settings: 'CASL' 0, 'MONO' 1;
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+}
+
+.cv-actions .lang-switch {
+    margin-right: auto;
+}
+
+.cv-sep {
+    color: var(--muted);
+}
+
+.cv-sheet a {
+    color: inherit;
+}
+
+.cv-sheet section {
+    margin-top: 22px;
+}
+
+.cv-sheet h2 {
+    font-size: 1.05rem;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.cv-body p {
+    margin: 0 0 6px;
+}
+
+.cv-entry {
+    margin-bottom: 14px;
+    break-inside: avoid;
+}
+
+.cv-entry-tight {
+    margin-bottom: 8px;
+}
+
+.cv-line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 16px;
+}
+
+.cv-when {
+    font-variation-settings: 'CASL' 0, 'MONO' 1;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+.cv-sub {
+    color: var(--muted);
+}
+
+.cv-sheet ul {
+    margin: 4px 0 0;
+    padding-left: 20px;
+}
+
+.cv-sheet li + li {
+    margin-top: 3px;
+}
+
+.cv-table {
+    border-collapse: collapse;
+}
+
+.cv-table th,
+.cv-table td {
+    padding: 3px 0;
+    vertical-align: top;
+    text-align: left;
+}
+
+.cv-table th {
+    padding-right: 16px;
+    white-space: nowrap;
+}
+
+.cv-pub a {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+    .cv-actions {
+        gap: 12px;
+        padding: 12px;
+    }
+    .cv-actions .stamp {
+        padding: 6px 10px;
+        white-space: nowrap;
+    }
+    .cv-sheet {
+        padding: 22px 18px 28px;
+    }
+    .cv-table th {
+        white-space: normal;
+    }
+}
+
+/* ---------- Impressão / PDF (modelo resume.cls) ---------- */
+@media print {
+    @page {
+        size: letter;
+        margin: 0.6in 0.75in;
+    }
+    body:has(.cv-dialog[open]) #root {
+        display: none !important;
+    }
+    html:has(.cv-dialog[open]),
+    body:has(.cv-dialog[open]) {
+        background: #fff;
+    }
+    .cv-dialog[open] {
+        position: static;
+        display: block;
+        width: auto;
+        max-width: none;
+        max-height: none;
+        margin: 0;
+        overflow: visible;
+        border: 0;
+        box-shadow: none;
+        background: #fff;
+        color: #000;
+    }
+    .cv-dialog::backdrop,
+    .cv-actions {
+        display: none;
+    }
+
+    .cv-sheet,
+    .cv-sheet * {
+        font-variation-settings: normal;
+    }
+    .cv-sheet {
+        padding: 0;
+        font-family: 'CMU Serif', 'Latin Modern Roman', 'Computer Modern', Georgia, serif;
+        font-weight: 500;
+        font-size: 11pt;
+        line-height: 1.22;
+        color: #000;
+    }
+    .cv-sheet strong,
+    .cv-sheet th,
+    .cv-sheet h1,
+    .cv-sheet h2 {
+        font-weight: 700;
+    }
+    .cv-sheet a {
+        color: #000;
+        text-decoration: none;
+    }
+
+    .cv-header {
+        margin: 0 0 4pt;
+        padding: 0;
+        border: 0;
+        text-align: center;
+    }
+    .cv-header h1 {
+        margin: 0 0 12pt;
+        /* o \huge do LaTeX (20.74pt) quebraria o nome longo em duas linhas */
+        font-size: 18pt;
+        white-space: nowrap;
+        line-height: 1;
+        letter-spacing: 0;
+        text-transform: uppercase;
+    }
+    .cv-address {
+        margin: 0 0 3pt;
+        font-family: inherit;
+        font-size: 11pt;
+    }
+    .cv-sep {
+        color: #000;
+    }
+
+    .cv-sheet section {
+        margin-top: 8pt;
+    }
+    .cv-sheet h2 {
+        margin: 0;
+        padding-bottom: 5pt;
+        border-bottom: 0.4pt solid #000;
+        font-size: 11pt;
+        letter-spacing: 0;
+    }
+    .cv-body {
+        padding: 6pt 0 0 1.5em;
+    }
+    .cv-body p {
+        margin: 0 0 3pt;
+    }
+
+    .cv-entry {
+        margin-bottom: 6pt;
+    }
+    .cv-entry-tight {
+        margin-bottom: 4pt;
+    }
+    .cv-line {
+        flex-wrap: nowrap;
+    }
+    .cv-when {
+        font-family: inherit;
+        font-size: 11pt;
+        color: #000;
+        white-space: nowrap;
+    }
+    .cv-sub {
+        color: #000;
+    }
+    .cv-sheet ul {
+        margin: 2pt 0 0;
+        padding: 0;
+        list-style: none;
+    }
+    .cv-sheet li {
+        position: relative;
+        padding-left: 0.9em;
+    }
+    .cv-sheet li::before {
+        content: '·';
+        position: absolute;
+        left: 0.2em;
+        font-weight: 700;
+    }
+    .cv-sheet li + li {
+        margin-top: 0;
+    }
+
+    .cv-table th {
+        padding: 0 1.2em 1pt 0;
+    }
+    .cv-table td {
+        padding: 0 0 1pt;
+    }
+}
