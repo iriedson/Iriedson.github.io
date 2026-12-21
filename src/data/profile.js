@@ -1,5 +1,7 @@
 import { githubProfile } from './github';
 
+export const scholarUrl = 'https://scholar.google.com/citations?user=qdDCH2cAAAAJ';
+
 export const profile = {
     name: 'Iriedson Vilar',
     fullName: 'Iriedson Souto Maior de Moraes Vilar',
@@ -21,6 +23,6 @@ export const profile = {
         { label: 'GitHub', href: githubProfile },
         { label: 'LinkedIn', href: 'https://www.linkedin.com/in/iriedson-souto-maior-de-moraes-vilar-457781209/' },
         { label: 'Lattes', href: 'https://lattes.cnpq.br/4114667072227676' },
-        { label: { pt: 'Google Acadêmico', en: 'Google Scholar' }, href: 'https://scholar.google.com/citations?user=P5ksPk0AAAAJ' },
+        { label: { pt: 'Google Acadêmico', en: 'Google Scholar' }, href: scholarUrl },
     ],
 };

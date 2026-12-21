@@ -62,6 +62,10 @@
     color: inherit;
 }
 
+.cv-address a {
+    white-space: nowrap;
+}
+
 .cv-sheet section {
     margin-top: 22px;
 }

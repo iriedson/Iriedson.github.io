@@ -1,4 +1,5 @@
 import { githubProfile, siteUrl } from './github';
+import { scholarUrl } from './profile';
 
 // Currículo nos dois idiomas: ao mudar um, mude o outro.
 // Trechos entre **asteriscos** saem em negrito.
@@ -20,6 +21,7 @@ const en = {
         { label: 'LinkedIn', href: 'https://www.linkedin.com/in/iriedson-souto-maior-de-moraes-vilar-457781209' },
         { label: 'Portfolio', href: siteUrl },
         { label: 'Lattes', href: 'https://lattes.cnpq.br/4114667072227676' },
+        { label: 'Google Scholar', href: scholarUrl },
     ],
     profile:
         'PhD student in Computer Science at UFCG (COPIN) and AI researcher, focusing on Natural Language Processing (NLP), ' +
@@ -137,6 +139,8 @@ const en = {
     ],
 };
 
+const linksPt = { Portfolio: 'Portfólio', 'Google Scholar': 'Google Acadêmico' };
+
 const pt = {
     headings: {
         profile: 'Perfil',
@@ -150,7 +154,7 @@ const pt = {
     availableAt: 'Disponível em:',
     name: en.name,
     address: ['Campina Grande, PB, Brasil', en.address[1]],
-    links: en.links.map((l) => (l.label === 'Portfolio' ? { ...l, label: 'Portfólio' } : l)),
+    links: en.links.map((l) => ({ ...l, label: linksPt[l.label] ?? l.label })),
     profile:
         'Doutorando em Ciência da Computação na UFCG (COPIN) e pesquisador de IA, com foco em Processamento de Linguagem Natural (PLN), ' +
         'Grandes Modelos de Linguagem (LLMs) e IA responsável aplicada à Educação. Experiência em pesquisa em parceria com a indústria ' +
