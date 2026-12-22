@@ -9,9 +9,11 @@ import { useLang } from '../i18n';
 import LangSwitch from './LangSwitch';
 import './CvDialog.css';
 
-// Trechos entre **asteriscos** viram negrito.
-function Rich({ text }) {
-    return text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
+// Junta os trabalhos do mesmo tipo (primeiro autor, coautor...) sob um só rótulo.
+function groupByKind(list) {
+    const groups = new Map();
+    list.forEach((item) => groups.set(item.kind, [...(groups.get(item.kind) ?? []), item]));
+    return [...groups];
 }
 
 function Joined({ children }) {
@@ -80,9 +82,7 @@ const CvDialog = forwardRef(function CvDialog({ onClose }, ref) {
                                     <em>{job.role}</em>
                                     <em>{job.place}</em>
                                 </div>
-                                <ul>
-                                    {job.items.map((item) => <li key={item}><Rich text={item} /></li>)}
-                                </ul>
+                                <p className="cv-summary">{job.summary}</p>
                             </div>
                         ))}
                     </div>
@@ -131,16 +131,28 @@ const CvDialog = forwardRef(function CvDialog({ onClose }, ref) {
                 <section>
                     <h2>{cv.headings.publications}</h2>
                     <div className="cv-body">
-                        {cv.publications.map((pub) => (
-                            <p className="cv-pub" key={pub.url}>
-                                <em>{pub.kind}:</em> <strong>{pub.title}</strong>, {cv.publishedAt} {pub.venue}.{' '}
-                                {cv.availableAt} <a href={pub.url} target="_blank" rel="noreferrer">{pub.url}</a>
-                            </p>
+                        {groupByKind(cv.publications).map(([kind, pubs]) => (
+                            <div className="cv-pubs" key={kind}>
+                                <h3>{kind}:</h3>
+                                <ul>
+                                    {pubs.map((pub) => (
+                                        <li key={pub.url}>
+                                            <strong>{pub.title}</strong>, {cv.publishedAt} {pub.venue}.{' '}
+                                            {cv.availableAt} <a href={pub.url} target="_blank" rel="noreferrer">{pub.url}</a>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
                         ))}
-                        {cv.software.map((reg) => (
-                            <p className="cv-pub" key={reg.title}>
-                                <em>{reg.kind}:</em> <strong>{reg.title}</strong> – {reg.detail}
-                            </p>
+                        {groupByKind(cv.software).map(([kind, regs]) => (
+                            <div className="cv-pubs" key={kind}>
+                                <h3>{kind}:</h3>
+                                <ul>
+                                    {regs.map((reg) => (
+                                        <li key={reg.title}><strong>{reg.title}</strong> – {reg.detail}</li>
+                                    ))}
+                                </ul>
+                            </div>
                         ))}
                     </div>
                 </section>

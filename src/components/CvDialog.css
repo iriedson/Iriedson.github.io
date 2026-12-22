@@ -132,7 +132,26 @@
     white-space: nowrap;
 }
 
-.cv-pub a {
+.cv-body .cv-summary {
+    margin: 4px 0 0;
+}
+
+.cv-pubs {
+    margin-bottom: 10px;
+}
+
+.cv-sheet h3 {
+    margin: 0;
+    font: inherit;
+    font-style: italic;
+    break-after: avoid;
+}
+
+.cv-pubs li {
+    break-inside: avoid;
+}
+
+.cv-pubs a {
     overflow-wrap: anywhere;
 }
 
@@ -232,12 +251,14 @@
     }
 
     .cv-sheet section {
-        margin-top: 8pt;
+        margin-top: 4pt;
     }
     .cv-sheet h2 {
         margin: 0;
-        padding-bottom: 5pt;
+        /* o espaço em cima evita que o til de "Ã" vaze para a página anterior */
+        padding: 4pt 0 5pt;
         border-bottom: 0.4pt solid #000;
+        break-after: avoid;
         font-size: 11pt;
         letter-spacing: 0;
     }
@@ -246,6 +267,13 @@
     }
     .cv-body p {
         margin: 0 0 3pt;
+    }
+
+    .cv-body .cv-summary {
+        margin: 2pt 0 0;
+    }
+    .cv-pubs {
+        margin-bottom: 4pt;
     }
 
     .cv-entry {
