@@ -7,9 +7,10 @@ import { FONT, INK, mat, PAPER, YELLOW } from './deskProps';
 /**
  * Mesa de escritório em 3D: cada objeto abre uma seção, na ordem de `pages`.
  * A cena é montada uma vez; `active` (seção aberta) e `texts` chegam por refs.
- * `tagRefs` são os botões de etiqueta, posicionados sobre cada objeto.
+ * `tagRefs` são os botões de etiqueta, posicionados sobre cada objeto, e
+ * `bubbleRef` é o balão de fala; onSay(chave) avisa qual enfeite foi clicado.
  */
-export default function DeskScene({ active, texts, tagRefs, controlRef, onHover, onPick, onReady }) {
+export default function DeskScene({ active, texts, tagRefs, bubbleRef, controlRef, onHover, onPick, onSay, onReady }) {
     const mountRef = useRef(null);
     const activeRef = useRef(active);
     activeRef.current = active;
@@ -50,9 +51,13 @@ export default function DeskScene({ active, texts, tagRefs, controlRef, onHover,
             texts: textsRef,
         };
 
-        const shelf = buildRoom(scene, m);
+        const { shelf, view, decor: roomDecor } = buildRoom(scene, m);
         buildDesk(scene, m);
-        const cats = buildDecor(scene, m);
+        const { cats, lamp, decor: deskDecor } = buildDecor(scene, m);
+        const decor = [...roomDecor, ...deskDecor];
+        decor.forEach(({ obj }, i) => obj.traverse((o) => {
+            o.userData.decor = i;
+        }));
 
         const items = makeItems(m);
         items.forEach((obj, i) => {
@@ -63,8 +68,8 @@ export default function DeskScene({ active, texts, tagRefs, controlRef, onHover,
             scene.add(obj);
         });
 
-        scene.add(new THREE.HemisphereLight('#fff6dc', '#3a3228', 0.95));
-        const sun = new THREE.DirectionalLight('#fff3d6', 2);
+        scene.add(new THREE.HemisphereLight('#ffe6bd', '#54392a', 0.95));
+        const sun = new THREE.DirectionalLight('#ffdfb0', 1.85);
         sun.position.set(1.8, 3.2, 2.2);
         sun.castShadow = true;
         sun.shadow.mapSize.set(2048, 2048);
@@ -72,8 +77,14 @@ export default function DeskScene({ active, texts, tagRefs, controlRef, onHover,
         sun.shadow.bias = -0.0004;
         sun.shadow.radius = 4;
         scene.add(sun);
+        // tom aconchegante da cena toda, com ou sem o abajur; a luz vem de longe
+        // para não fazer mancha
+        const glow = new THREE.PointLight('#ff9c4a', 0, 0, 1);
+        glow.position.set(1.1, 2, 0.9);
+        scene.add(glow);
 
         const camera = new THREE.PerspectiveCamera(40, 1, 0.05, 40);
+        m.camera = camera; // o regador sai de perto de quem visita
         const home = { pos: new THREE.Vector3(0, 1.55, 1.5), look: new THREE.Vector3(0, 0.86, -0.15) };
         const tmp = new THREE.Vector3();
         const camPos = home.pos.clone();
@@ -84,9 +95,11 @@ export default function DeskScene({ active, texts, tagRefs, controlRef, onHover,
             renderer.setSize(w, h);
             camera.aspect = w / h;
             const portrait = camera.aspect < 1;
-            // em tela estreita, a estante vai para cima do monitor e a pasta e as
-            // revistas chegam mais perto do centro
+            // em tela estreita, a estante vai para cima do monitor, a pasta e as
+            // revistas chegam mais perto do centro e a janela não aparece
             shelf.position.set(...(portrait ? [0.02, camera.aspect < 0.6 ? 1.6 : 1.45, -0.8] : [-0.7, 1.17, -0.8]));
+            view.position.set(0.715, 1.25, -0.9);
+            view.visible = !portrait;
             items[0].position.x = portrait ? -0.45 : -0.5;
             items[1].position.x = portrait ? -0.5 : -0.62;
             if (portrait) {
@@ -113,11 +126,17 @@ export default function DeskScene({ active, texts, tagRefs, controlRef, onHover,
         const pointer = new THREE.Vector2(10, 10);
         const parallax = new THREE.Vector2();
         let hover = -1;
+        let decorHover = -1;
+        let speaking = -1; // enfeite que está com o balão
 
+        const targets = [...items, ...decor.map((d) => d.obj)];
         const pick = () => {
             raycaster.setFromCamera(pointer, camera);
-            const hit = raycaster.intersectObjects(items, true)[0];
-            return hit ? hit.object.userData.item : -1;
+            // o raio também acha objetos invisíveis, como a gata antes de chegar
+            const hit = raycaster.intersectObjects(targets.filter((o) => o.visible), true)[0];
+            const { item = -1, decor: d = -1 } = hit?.object.userData ?? {};
+            decorHover = d;
+            return item;
         };
         const onMove = (e) => {
             const rect = renderer.domElement.getBoundingClientRect();
@@ -129,17 +148,26 @@ export default function DeskScene({ active, texts, tagRefs, controlRef, onHover,
                 hover = i;
                 onHover?.(i >= 0 ? i : null);
             }
-            renderer.domElement.style.cursor = i >= 0 ? 'pointer' : 'default';
+            renderer.domElement.style.cursor = i >= 0 || decorHover >= 0 ? 'pointer' : 'default';
         };
         const onLeave = () => {
             parallax.set(0, 0);
             pointer.set(10, 10);
             hover = -1;
+            decorHover = -1;
             onHover?.(null);
         };
         const onClick = (e) => {
             onMove(e);
             if (hover >= 0) onPick(hover);
+            else if (decorHover >= 0) {
+                const d = decor[decorHover];
+                d.p = 0;
+                d.start?.();
+                if (d.key) speaking = decorHover;
+                onSay?.(d.key);
+                if (e.pointerType === 'touch') decorHover = -1;
+            }
         };
         renderer.domElement.addEventListener('pointermove', onMove);
         renderer.domElement.addEventListener('pointerleave', onLeave);
@@ -172,6 +200,16 @@ export default function DeskScene({ active, texts, tagRefs, controlRef, onHover,
                 obj.position.y = TOP + (i === hover && activeIndex < 0 ? 0.01 : 0);
             });
 
+            decor.forEach((d, i) => {
+                d.hover += ((i === decorHover ? 1 : 0) - d.hover) * ease(9);
+                if (d.grow) d.obj.scale.setScalar(d.scale * (1 + d.hover * d.grow));
+                if (d.p >= 1) return;
+                d.p = reduceMotion ? 1 : Math.min(1, d.p + Math.min(raw, 0.2) / d.duration);
+                d.play?.(d.p);
+            });
+            glow.intensity = 1.7 + lamp.userData.update(raw, reduceMotion) * 0.35;
+            if (activeIndex < 0 && view.visible) view.userData.update(raw, reduceMotion);
+
             // as gatas olham para o mouse ou, sem ele, para quem visita
             if (pointer.x > 5) catTarget.copy(camera.position);
             else catTarget.set(pointer.x, pointer.y, 0.6).unproject(camera);
@@ -203,6 +241,16 @@ export default function DeskScene({ active, texts, tagRefs, controlRef, onHover,
                 const y = Math.max(el.offsetHeight + 16, ((1 - tmp.y) / 2) * h);
                 el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
             });
+
+            const bubble = bubbleRef?.current;
+            if (bubble && speaking >= 0) {
+                const d = decor[speaking];
+                d.obj.localToWorld(tmp.copy(d.anchor)).project(camera);
+                const half = bubble.offsetWidth / 2 + 8;
+                const x = Math.min(w - half, Math.max(half, ((tmp.x + 1) / 2) * w));
+                const y = Math.max(bubble.offsetHeight + 20, ((1 - tmp.y) / 2) * h);
+                bubble.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
+            }
 
             renderer.render(scene, camera);
         };

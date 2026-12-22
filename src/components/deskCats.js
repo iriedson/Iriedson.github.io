@@ -104,12 +104,31 @@ function blinker() {
     let time = 0;
     return (dt, eyes) => {
         time += dt;
-        const k = time > next ? Math.max(0.08, Math.abs(1 - (time - next) * 12)) : 1;
+        const k = time > next ? Math.min(1, Math.max(0.08, Math.abs(1 - (time - next) * 12))) : 1;
         if (time > next + 0.17) {
             time = 0;
             next = 2 + Math.random() * 4;
         }
         eyes.forEach((e) => e.scale.set(1, k, 1));
+    };
+}
+
+// Miado: levanta a cabeça e aperta os olhos por um instante.
+function meower(head) {
+    let left = 0;
+    return {
+        start: () => {
+            left = 1;
+        },
+        update: (dt, still) => {
+            left = Math.max(0, left - dt / 0.9);
+            const k = still ? 0 : Math.sin(Math.PI * left);
+            head.rotation.z = k * 0.4;
+            head.rotation.x = Math.sin(left * Math.PI * 4) * k * 0.12;
+            head.userData.eyes.forEach((e) => {
+                e.scale.y *= 1 - k * 0.75;
+            });
+        },
     };
 }
 
@@ -145,11 +164,14 @@ export function makeSittingCat(colors) {
     g.add(tail);
 
     const blink = blinker();
+    const meow = meower(head);
+    g.userData.meow = meow.start;
     const local = new THREE.Vector3();
     let time = 0;
     g.userData.update = (dt, target, still) => {
         time += dt;
         blink(dt, head.userData.eyes);
+        meow.update(dt, still);
         g.worldToLocal(local.copy(target));
         local.sub(neck.position);
         const yaw = Math.max(-1.1, Math.min(1.1, Math.atan2(-local.z, local.x)));
@@ -202,6 +224,8 @@ export function makeLyingCat(colors, { start, landing, via = [], rest, restHeadi
     body.add(tail);
 
     const blink = blinker();
+    const meow = meower(head);
+    g.userData.meow = meow.start;
     const local = new THREE.Vector3();
     const pos = new THREE.Vector3();
     const prev = new THREE.Vector3();
@@ -241,6 +265,7 @@ export function makeLyingCat(colors, { start, landing, via = [], rest, restHeadi
         if (still) time = 99;
         time += dt;
         blink(dt, head.userData.eyes);
+        meow.update(dt, still);
         g.visible = time > 0;
         prev.copy(pos);
         let heading = state.heading;

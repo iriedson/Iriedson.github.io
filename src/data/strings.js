@@ -31,7 +31,13 @@ export const strings = {
         blogBarrierAlt: 'Barreira de obra com a placa: página em construção',
         downloadPdf: 'baixar PDF',
         close: 'fechar',
-        desk: { about: 'Sobre mim', proceedings: 'ANAIS', publications: 'Publicações', projects: 'projetos', soon: 'em breve...' },
+        desk: {
+            about: 'Sobre mim', proceedings: 'ANAIS', publications: 'Publicações', projects: 'projetos', soon: 'em breve...',
+            says: {
+                acai: { name: 'Açaí', lines: ['Miauu', 'Miau?', 'Prrrr...'] },
+                pitaya: { name: 'Pitaya', lines: ['Miau!', 'Mrrrau', 'Zzz... miau'] },
+            },
+        },
     },
     en: {
         description:
@@ -64,6 +70,12 @@ export const strings = {
         blogBarrierAlt: 'Construction barrier with a sign in Portuguese: page under construction',
         downloadPdf: 'download PDF',
         close: 'close',
-        desk: { about: 'About me', proceedings: 'PROCEEDINGS', publications: 'Publications', projects: 'projects', soon: 'coming soon...' },
+        desk: {
+            about: 'About me', proceedings: 'PROCEEDINGS', publications: 'Publications', projects: 'projects', soon: 'coming soon...',
+            says: {
+                acai: { name: 'Açaí', lines: ['Meoow', 'Meow?', 'Purrrr...'] },
+                pitaya: { name: 'Pitaya', lines: ['Meow!', 'Mrrrow', 'Zzz... meow'] },
+            },
+        },
     },
 };

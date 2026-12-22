@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 
-// Utilidades e enfeites da cena da mesa (sem interação).
+// Utilidades e enfeites da cena da mesa. As partes que se mexem ao clicar
+// ficam em userData.
 
 export const YELLOW = '#ffd54f';
 export const INK = '#121212';
@@ -96,7 +97,7 @@ export function makeLamp(m) {
     for (const p of [p0, p1, p2]) g.add(ball(0.019, m.ink, p.x, p.y, p.z));
     const shade = shadows(new THREE.Mesh(
         new THREE.CylinderGeometry(0.03, 0.085, 0.12, 20, 1, true),
-        mat({ color: YELLOW, side: THREE.DoubleSide }),
+        mat({ color: YELLOW, side: THREE.DoubleSide, emissive: '#ffb347', emissiveIntensity: 0 }),
     ));
     shade.position.set(p2.x - 0.04, p2.y - 0.07, 0);
     shade.rotation.z = 0.5;
@@ -105,11 +106,24 @@ export function makeLamp(m) {
     const cap = shadows(new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.032, 0.022, 20), m.ink));
     cap.position.y = 0.06;
     shade.add(cap);
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 8), mat({ color: '#fff4cf', emissive: '#ffe08a', emissiveIntensity: 1.5 }));
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.022, 12, 8), mat({ color: '#fff4cf', emissive: '#ffe08a', emissiveIntensity: 0 }));
     shade.add(bulb);
-    const light = new THREE.PointLight('#ffd27a', 1.3, 2.4, 1.6);
+    const light = new THREE.PointLight('#ffd27a', 0, 2.4, 1.6);
     light.position.y = -0.04;
     shade.add(light);
+    // a luz sobe e desce aos poucos; update devolve o quanto está acesa
+    let on = false;
+    let level = 0;
+    g.userData.toggle = () => {
+        on = !on;
+    };
+    g.userData.update = (dt, still) => {
+        level += ((on ? 1 : 0) - level) * (still ? 1 : 1 - Math.exp(-dt * 5));
+        light.intensity = level * 0.5;
+        bulb.material.emissiveIntensity = level * 1.4;
+        shade.material.emissiveIntensity = level * 0.22;
+        return level;
+    };
     return g;
 }
 
@@ -124,6 +138,7 @@ export function makeSnakePlant() {
     g.add(soil);
     const leafMat = mat({ color: '#3f7a3a', flatShading: true, side: THREE.DoubleSide });
     const edgeMat = mat({ color: '#b9c96a', flatShading: true, side: THREE.DoubleSide });
+    g.userData.leaves = [];
     for (let i = 0; i < 9; i += 1) {
         const a = (i / 9) * Math.PI * 2 + (i % 2) * 0.3;
         const h = 0.22 + (i % 3) * 0.06;
@@ -137,8 +152,32 @@ export function makeSnakePlant() {
         holder.position.y = 0.105;
         holder.rotation.y = a;
         holder.add(leaf);
+        g.userData.leaves.push(holder);
         g.add(holder);
     }
+    // as folhas são finas demais para acertar com o mouse
+    const hitArea = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.05, 0.3, 8), new THREE.MeshBasicMaterial({ visible: false }));
+    hitArea.position.y = 0.26;
+    g.add(hitArea);
+    return g;
+}
+
+// Regador com o bico para -x; rotation.z positiva derrama a água.
+export function makeWateringCan(m) {
+    const g = new THREE.Group();
+    const metal = mat({ color: '#2e86ab', roughness: 0.4, side: THREE.DoubleSide });
+    const body = shadows(new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.046, 0.075, 18), metal));
+    g.add(body);
+    const handle = shadows(new THREE.Mesh(new THREE.TorusGeometry(0.034, 0.006, 8, 18, Math.PI * 1.1), m.ink));
+    handle.position.set(0.036, 0.008, 0);
+    handle.rotation.z = -Math.PI * 0.5;
+    g.add(handle);
+    const tip = v(-0.115, 0.05, 0);
+    g.add(segment(v(-0.035, -0.022, 0), tip, 0.008, metal));
+    const rose = shadows(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.008, 0.02, 14), m.yellow));
+    rose.position.copy(tip);
+    rose.rotation.z = Math.PI * 0.27;
+    g.add(rose);
     return g;
 }
 
@@ -173,10 +212,21 @@ export function makeCerealBowl(m) {
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.016, 12, 8), handle.material);
     head.scale.set(1.3, 0.35, 1);
     spoon.add(head);
+    const bite = new THREE.Group();
+    for (let i = 0; i < 3; i += 1) {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.006, 0.0032, 6, 10), mat({ color: colors[i] }));
+        ring.position.set((i - 1) * 0.011, 0.006 + (i % 2) * 0.003, (i % 2) * 0.006 - 0.003);
+        ring.rotation.x = -Math.PI / 2 + (i - 1) * 0.3;
+        bite.add(ring);
+    }
+    bite.visible = false;
+    spoon.add(bite);
+    g.userData.bite = bite;
     spoon.position.set(0, 0.044, 0.01);
     spoon.rotation.z = 0.5;
     spoon.rotation.y = -0.4;
     g.add(spoon);
+    g.userData.spoon = spoon;
     return g;
 }
 
@@ -206,6 +256,7 @@ export function makeComics() {
     lean.rotation.z = 0.3;
     lean.add(box(0.024, 0.21, 0.15, mat({ color: '#2e86ab' }), 0.012, 0.105, 0));
     g.add(lean);
+    g.userData.lean = lean;
     return g;
 }
 

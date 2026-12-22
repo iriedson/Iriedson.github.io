@@ -3,10 +3,11 @@ import foto from '../assets/foto.jpeg';
 import { makeLyingCat, makeSittingCat } from './deskCats';
 import {
     box, canvasTexture, FONT, INK, makeBlockDragon, makeCerealBowl, makeComics, makeElephant,
-    makeLamp, makePencil, makeShelf, makeSnakePlant, mat, PAPER, YELLOW,
+    makeLamp, makePencil, makeShelf, makeSnakePlant, makeWateringCan, mat, PAPER, YELLOW,
 } from './deskProps';
+import { makeWindow } from './deskWindow';
 
-// Partes da cena: os objetos clicáveis, a sala, a mesa e os enfeites.
+// Partes da cena: os objetos que abrem seções, a sala, a mesa e os enfeites.
 
 export const TOP = 0.775; // altura do tampo da mesa
 
@@ -202,6 +203,19 @@ export function makeItems(m) {
     });
 }
 
+/**
+ * Enfeite que reage ao clique. `play(p)` anima de 0 a 1 e termina como
+ * começou; `start` roda uma vez por clique; `key` escolhe a fala do balão,
+ * que sai de `anchor`; `grow` é quanto ele cresce com o mouse em cima.
+ */
+function decoration(obj, { key = null, anchor = [0, 0.1, 0], duration = 0.8, grow = 0.04, start, play }) {
+    return { obj, key, anchor: new THREE.Vector3(...anchor), duration, grow, start, play, scale: obj.scale.x, hover: 0, p: 1 };
+}
+
+const wave = (p) => Math.sin(Math.PI * p);
+// vai de 0 a 1, suave, enquanto p passa de `from` a `to`
+const span = (p, from, to) => THREE.MathUtils.smoothstep(p, from, to);
+
 export function buildRoom(scene, m) {
     const floorTex = canvasTexture((ctx, w, h) => {
         for (let i = 0; i < 8; i += 1) {
@@ -237,7 +251,32 @@ export function buildRoom(scene, m) {
     dragon.rotation.y = -0.55;
     shelf.add(comics, elephant, dragon);
     scene.add(shelf);
-    return shelf;
+    const view = makeWindow();
+    scene.add(view);
+
+    // o livro inclinado tomba no elefante, que esbarra no Dragonite, e os dois
+    // viram um para o outro
+    const { lean } = comics.userData;
+    const poseOf = ({ position, rotation }) => ({ x: position.x, y: position.y, turn: rotation.y });
+    const rest = { lean: lean.rotation.z, elephant: poseOf(elephant), dragon: poseOf(dragon) };
+    const jolt = (p, from, to) => wave(THREE.MathUtils.clamp((p - from) / (to - from), 0, 1));
+    const bump = (p) => {
+        const back = span(p, 0.88, 1);
+        const stare = span(p, 0.32, 0.43) - span(p, 0.82, 0.93);
+        lean.rotation.z = rest.lean - (span(p, 0, 0.09) ** 2 - span(p, 0.15, 0.3)) * 0.5;
+        elephant.position.x = rest.elephant.x + span(p, 0.075, 0.14) * 0.045 - span(p, 0.25, 0.36) * 0.025 - back * 0.02;
+        elephant.rotation.z = -jolt(p, 0.075, 0.24) * 0.18;
+        elephant.rotation.y = rest.elephant.turn + stare * 0.55;
+        dragon.position.x = rest.dragon.x + (span(p, 0.1, 0.17) - back) * 0.065;
+        dragon.position.y = rest.dragon.y + jolt(p, 0.1, 0.22) * 0.02;
+        dragon.rotation.z = -jolt(p, 0.1, 0.26) * 0.2;
+        dragon.rotation.y = rest.dragon.turn - stare * 2.1;
+    };
+    const decor = [
+        decoration(shelf, { duration: 4, grow: 0, play: bump }),
+        decoration(view, { grow: 0, start: view.userData.toggle }),
+    ];
+    return { shelf, view, decor };
 }
 
 export function buildDesk(scene, m) {
@@ -263,10 +302,21 @@ export function buildDecor(scene, m) {
         scene.add(obj);
         return obj;
     };
-    place(makeLamp(m), 0.86, -0.52, 0.6);
-    place(makeSnakePlant(), -0.86, -0.52);
-    place(makeCerealBowl(m), 0.4, -0.08, 0.4);
-    place(makePencil(), 0.7, 0.24, 0.25);
+    const lamp = place(makeLamp(m), 0.86, -0.52, 0.6);
+    const plant = place(makeSnakePlant(), -0.86, -0.52);
+    const bowl = place(makeCerealBowl(m), 0.4, -0.08, 0.4);
+    const pencil = place(makePencil(), 0.7, 0.24, 0.25);
+    pencil.position.y += 0.0055;
+
+    // regador e gotas só aparecem enquanto a planta é regada
+    const can = makeWateringCan(m);
+    const water = new THREE.Group();
+    const dropGeo = new THREE.SphereGeometry(0.0055, 8, 6);
+    const dropMat = mat({ color: '#7cc8ee', roughness: 0.2 });
+    for (let i = 0; i < 16; i += 1) water.add(new THREE.Mesh(dropGeo, dropMat));
+    can.visible = water.visible = false;
+    const over = new THREE.Vector3();
+    scene.add(can, water);
 
     const watcher = place(
         makeSittingCat({ fur: '#18181a', chest: '#f4f1ea', eyes: '#f2b51e', nose: '#2a2a2a', blaze: true }),
@@ -296,5 +346,58 @@ export function buildDecor(scene, m) {
         },
     );
     scene.add(napper);
-    return [watcher, napper];
+
+    const { leaves } = plant.userData;
+    const { spoon, bite } = bowl.userData;
+    const spoonAt = spoon.position.clone();
+    const spoonTilt = spoon.rotation.z;
+    const decor = [
+        decoration(watcher, { key: 'acai', anchor: [0, 0.31, 0], start: watcher.userData.meow }),
+        decoration(napper, { key: 'pitaya', anchor: [0, 0.24, 0], start: napper.userData.meow }),
+        decoration(lamp, { start: lamp.userData.toggle }),
+        decoration(plant, {
+            duration: 3.8,
+            // o regador vem de quem está na frente da mesa e volta para lá
+            play: (p) => {
+                const near = span(p, 0, 0.3) - span(p, 0.78, 1);
+                const tilt = span(p, 0.28, 0.4) - span(p, 0.7, 0.8);
+                const { x, y, z } = plant.position;
+                can.visible = p < 1;
+                m.camera.localToWorld(can.position.set(-0.12, -0.5, -0.6));
+                can.position.lerp(over.set(x + 0.125, y + 0.5, z + 0.13), near);
+                can.rotation.set(0, -0.7, tilt * 0.62);
+                water.visible = p > 0.37 && p < 0.76;
+                water.children.forEach((drop, i) => {
+                    const fall = (p * 7 + i / 16) % 1;
+                    drop.position.set(x + 0.02 - fall * 0.03 + ((i * 7) % 5 - 2) * 0.012, y + 0.49 - fall ** 1.6 * 0.36, z + 0.04 + ((i * 3) % 4 - 1.5) * 0.012);
+                });
+                const wet = span(p, 0.4, 0.55) - span(p, 0.78, 1);
+                leaves.forEach((leaf, i) => {
+                    leaf.rotation.z = Math.sin(p * Math.PI * 14 + i) * wet * 0.07;
+                    leaf.scale.y = 1 + wet * 0.07;
+                });
+            },
+        }),
+        decoration(bowl, {
+            duration: 2,
+            // a colher sobe cheia, na direção de quem visita, e volta vazia
+            play: (p) => {
+                const up = span(p, 0.08, 0.4) - span(p, 0.7, 1);
+                spoon.position.set(spoonAt.x, spoonAt.y + up * 0.09, spoonAt.z + up * 0.07);
+                spoon.rotation.z = spoonTilt - up * 0.4;
+                bite.visible = p > 0.08 && p < 0.55;
+            },
+        }),
+        decoration(pencil, {
+            duration: 1.6,
+            // rola um pouco para a frente e volta
+            play: (p) => {
+                const roll = (span(p, 0, 0.45) - span(p, 0.5, 1)) * 0.045;
+                const turn = pencil.rotation.y;
+                pencil.position.set(0.7 + Math.sin(turn) * roll, pencil.position.y, 0.24 + Math.cos(turn) * roll);
+                pencil.children[0].rotation.x = roll / 0.0055;
+            },
+        }),
+    ];
+    return { cats: [watcher, napper], lamp, decor };
 }

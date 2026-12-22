@@ -14,12 +14,32 @@ export default function Desk({ active }) {
     const { t, tr } = useLang();
     const control = useRef(null);
     const tags = useRef([]);
+    const bubble = useRef(null);
+    const counts = useRef({});
+    const [said, setSaid] = useState(null);
     const [hovered, setHovered] = useState(null);
     const [has3d, setHas3d] = useState(true);
 
     useEffect(() => {
         control.current?.setHover(hovered);
     }, [hovered]);
+
+    useEffect(() => {
+        if (!said) return undefined;
+        const id = setTimeout(() => setSaid(null), 2600);
+        return () => clearTimeout(id);
+    }, [said]);
+
+    const say = (key) => {
+        if (!key) {
+            setSaid(null);
+            return;
+        }
+        const count = counts.current[key] ?? 0;
+        counts.current[key] = count + 1;
+        setSaid({ key, count });
+    };
+    const speaker = said && t.desk.says[said.key];
 
     const open = (i) => navigate(pages[i].path);
 
@@ -31,9 +51,11 @@ export default function Desk({ active }) {
                         active={active}
                         texts={t.desk}
                         tagRefs={tags}
+                        bubbleRef={bubble}
                         controlRef={control}
                         onHover={setHovered}
                         onPick={open}
+                        onSay={say}
                         onReady={(ok) => !ok && setHas3d(false)}
                     />
                 </Suspense>
@@ -61,6 +83,15 @@ export default function Desk({ active }) {
                     </button>
                 ))}
             </nav>
+
+            <div ref={bubble} className="desk-bubble-anchor" role="status">
+                {speaker && active == null && (
+                    <p key={`${said.key}-${said.count}`} className="desk-bubble">
+                        <strong>{speaker.name}: </strong>
+                        {speaker.lines[said.count % speaker.lines.length]}
+                    </p>
+                )}
+            </div>
 
             {active == null && <LangSwitch className="desk-lang" />}
         </div>
